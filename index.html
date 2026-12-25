@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El árbol de los regalos de Jesús</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1a2e;color:#f8f1e3;font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;text-align:center;color:#f2c14e;margin:6px 0 12px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;background:#15294a;color:#f8f1e3;border:1px solid #2c4670;border-radius:999px;padding:9px 4px;font:inherit;font-size:.85rem}
+nav button.on{background:#a4202c;border-color:#f2c14e}
+canvas{width:100%;aspect-ratio:4/5;border-radius:18px;border:2px solid #f2c14e;display:block;background:#08142a}
+section{margin-top:14px}summary{color:#f2c14e;padding:14px 0;text-align:center;text-decoration:underline}
+p{line-height:1.5;margin:8px 0}
+label{display:block;margin:10px 0 4px;color:#f2c14e}
+input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #2c4670;background:#fffaf0;color:#1b1b1b;font:16px Georgia,serif}
+.btn{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#a4202c;color:#fff;font:bold 1rem Georgia,serif;text-align:center;text-decoration:none}
+.btn.alt{background:#1f6b45}
+.hide{display:none}figure{margin:0 0 14px;text-align:center}figure img{width:100%;border-radius:18px;border:2px solid #f2c14e;display:block}figcaption{margin-top:8px;color:#f2c14e;line-height:1.4}.msg{color:#f2c14e;min-height:1.4em;text-align:center}
+</style></head><body><main>
+<h1>🎄 El árbol de los regalos</h1>
+<figure id="portada"><img src="foto.jpg" alt="Jesús con tutú rosado y brazos cruzados"><figcaption>Salvador en su uniforme navideño. Ríete bajito, que él ve todo. 🩰</figcaption></figure>
+<canvas id="c" width="800" height="1000" role="img" aria-label="Animación del regalo"></canvas>
+
+<section id="mio">
+<p><b>Mi regalo para Salvador:</b> un café bien caliente para tus noches de estudio.</p>
+</section>
+
+<section id="dar">
+<label for="nom">Tu nombre</label><input id="nom" maxlength="30" placeholder="Ej.: María">
+<label for="reg">¿Qué le regalarías a Salvador esta Navidad?</label><textarea id="reg" rows="2" maxlength="140" placeholder="Un objeto, una acción, un gesto… lo que quieras"></textarea>
+<label for="ded">Dedicatoria (opcional)</label><input id="ded" maxlength="90" placeholder="Ej.: Para mi hermano del alma">
+<label for="emj">Tus propios emojis (opcional)</label><input id="emj" maxlength="24" placeholder="Ej.: 🦖🍔👑">
+<label for="est">Efecto</label><select id="est"><option value="0">Sorpréndeme</option><option value="1">Fuegos artificiales</option><option value="2">Lluvia</option><option value="3">Carrusel</option><option value="4">Desfile</option><option value="5">Globos al cielo</option><option value="6">Torbellino</option></select>
+<label for="fon">Escenario</label><select id="fon"><option value="0">Noche nevada</option><option value="1">Playa caribeña</option><option value="2">Ciudad de luces</option><option value="3">Espacio</option><option value="4">Atardecer</option></select>
+<label for="caj">Color de la caja</label><select id="caj"><option value="0">Rojo</option><option value="1">Verde</option><option value="2">Azul</option><option value="3">Morado</option><option value="4">Dorado</option></select>
+<button class="btn" id="crear">Dar mi regalo</button>
+<div id="envio" class="hide">
+<p>¡Tu regalo está envuelto! 🎁 Ahora envíaselo a Salvador.</p>
+<textarea id="cod" rows="4" readonly></textarea>
+<button class="btn" id="copiar">Copiar mensaje</button>
+<a class="btn alt" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+<a class="btn" id="tg" target="_blank" rel="noopener" style="background:#1d6fa5">Enviar por Telegram</a>
+<a class="btn" id="mail" target="_blank" rel="noopener" style="background:#6b4a1f">Enviar por correo</a>
+</div><p class="msg" id="m1"></p>
+</section>
+
+<details id="abrir"><summary>¿Te llegó un regalo? Ábrelo aquí</summary>
+<label for="pega">Pega aquí el mensaje que recibiste</label><textarea id="pega" rows="3"></textarea>
+<button class="btn" id="ver">Abrir el regalo</button>
+<div id="resp" class="hide">
+<label for="vuelta">Soy Jesús: a cambio te regalo…</label><textarea id="vuelta" rows="2" maxlength="140"></textarea>
+<button class="btn alt" id="responder">Crear mi respuesta</button>
+</div><p class="msg" id="m2"></p>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),W=800,H=1000;
+const CATS=`abraz|apapach=🤗🫂💞;beso=💋😘💗;amor|corazon|cariño|quiero|te amo=❤️💖💕;novi|pareja|boda|matrimonio|casar|anillo=💍👰🤵;
+dinero|plata|peso|dolar|millon|cheque|loteria=💵💰🤑;carro|auto\b|autos|yipeta|vehiculo=🚗🏎️💨;moto|pasola|motor\b=🏍️🛵💨;bici=🚲🚴🌳;
+viaj|avion|vuelo|mundo|pasaporte=✈️🌍🧳;italia=🇮🇹🍝🛵;dominican|patria=🇩🇴🌴🥁;paris|francia=🗼🥐🇫🇷;nueva york|estados unidos=🗽🌆🚕;japon=🇯🇵🌸🍣;
+playa|mar\b|vacacion|resort=🏖️🌊🐚;montaña|campo|rio\b|finca=⛰️🌿🏕️;barco|yate|crucero=🛥️⚓🌊;helicoptero=🚁☁️;cohete|luna|espacio|estrella|universo=🚀🌕⭐;
+cafe=☕🫘✨;chocolate|cacao=🍫🍬;jengibre|galleta=🍪🥛;pizza=🍕🧀;hamburguesa|burger=🍔🍟;pollo|chimi|yaroa|fritura=🍗🍟;sushi=🍣🥢;pasta|espagueti=🍝🍅;lechon|cerdo|carne|asado|bbq=🥩🔥🍖;comida|cena|almuerzo=🍽️🍛🥗;
+helado=🍦🍨;bizcocho|pastel|pudin|cumpleaños=🎂🕯️🎉;dulce|bombon|caramelo=🍬🍭;fruta|mango|manzana|uva=🍎🍇🥭;cerveza|birra|romo|ron\b|vino|trago|brindis|champaña=🥂🍾🍻;jugo|refresco|batida=🥤🧃;
+libro|leer|estudi|curso|diploma|beca|universidad|graduacion=📚🎓✏️;laptop|compu|pc\b|codigo|program|software|hacker|ciber=💻⌨️🛡️;robot|inteligencia artificial|ia\b=🤖⚙️🧠;celular|telefono|iphone=📱🔔;tablet|ipad=📱✏️;
+camara|foto=📸🖼️;tele\b|television|pelicula|cine|serie=🎬🍿📺;videojuego|play\b|playstation|xbox|nintendo|juego=🎮🕹️👾;audifono|bocina=🎧🔊;
+reloj|tiempo=⌚⏳🕰️;music|cancion|concierto|cantar=🎵🎤🎶;bail|bachata|merengue|dembow|salsa=💃🕺🪩;guitarra=🎸🎶;fiesta|rumba|teteo=🎉🪩🥳;
+flor|rosa|girasol=🌹🌻💐;planta|arbol|mata=🪴🌳;perr|cachorr=🐶🐾🦴;gat=🐱🐾🧶;caballo=🐎🌾;unicornio=🦄🌈;dinosaurio|dino\b=🦖🦕;leon|tigre=🦁🐯;mono\b|chimpance=🐒🍌;pez|pescado|pecera=🐠🫧;pajaro|ave\b|cotorra=🦜🪶;
+tenis\b|zapat|jordan=👟✨;ropa|camisa|traje|vestido|pantalon=👔👗👖;gorra|sombrero=🧢🎩;perfume|colonia=🧴🌸;lentes|gafas=🕶️😎;joya|cadena|diamante|oro\b=💎📿👑;corona|rey|reina=👑🏰;bolso|cartera|mochila=👜🎒;maquillaje|uñas|pelo|salon|recorte|barber=💄💅💈;
+rezar|oracion|bendici|dios|fe\b|jesus|biblia=🙏🕊️✝️;salud|medic=💪🩺🍎;paz|calma|tranquil=🕊️☮️🌿;descans|dormir|sueño|cama|almohada=😴🛏️🌙;
+exito|logro|meta\b|triunfo|campeon|premio=🏆🥇📈;trabajo|empleo|empresa|negocio|jefe=💼🏢📊;suerte=🍀🌈;felicidad|alegria|feliz=😄🌞🎊;risa|chiste|sonrisa|carcajada=😂🤣;amistad|amigo|herman|pana|compañ|apoyo|escuch|consejo|mano=🤝🫶💛;familia|mama|papa|hij|abuel=👨‍👩‍👧‍👦🏡💛;bebe=👶🍼;
+casa|apartamento|hogar|villa|mansion=🏡🔑🏠;futbol=⚽🥅;basket|baloncesto=🏀⛹️;beisbol|pelota|bate\b=⚾🧢;gym|gimnasio|pesas|ejercicio=🏋️💪;nadar|piscina=🏊💦;pintar|arte\b|dibujo=🎨🖌️;cocinar|chef=👨‍🍳🍳;
+golpe|cocotazo|pela\b|galleta en la cara=🥊💫;chancla=🩴💨;fantasma|susto=👻🎃;payaso|circo=🤡🎪;carbon=🪨😅;media|calcetin=🧦🎄;santa|reno|navidad|regalo|arbolito=🎅🦌🎁;fuego|candela=🔥✨;magia|mago|deseo|milagro=🪄✨🔮;super|heroe|poder=🦸⚡`.split(';').map(c=>c.trim().split('='));
+const limpia=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0302\u0308]/g,'').normalize('NFC');
+const graf=s=>typeof Intl.Segmenter==='function'?[...new Intl.Segmenter().segment(s)].map(g=>g.segment):Array.from(s);
+const emojis=s=>graf(s).filter(g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g));
+const VACIAS=new Set('un una unos unas el la los las de del y o con para por que te le mi tu su en al a lo me se muy mas regalo regalaria quiero'.split(' '));
+function escenas(t,propios){const s=limpia(t);let hit=[];
+ for(const [k,v] of CATS){const m=new RegExp('(^|[^a-zñ])('+k+')').exec(s);if(m)hit.push({i:m.index,e:emojis(v)})}
+ hit.sort((a,b)=>a.i-b.i);const res=hit.slice(0,5).map(h=>({e:h.e}));
+ const usados=new RegExp('^('+CATS.map(c=>c[0]).join('|')+')');
+ const raras=t.split(/\s+/).map(w=>w.replace(/[^\p{L}\p{N}]/gu,'')).filter(w=>w.length>2&&!VACIAS.has(limpia(w))&&!usados.test(limpia(w))).slice(0,3);
+ const mios=emojis(propios+' '+t).slice(0,8);
+ if(mios.length)res.unshift({e:mios});
+ for(const w of raras)res.push({e:['✨','⭐','🎁'],pal:w});
+ return res.length?res:[{e:['🎁','⭐','✨']}]}
+const off=document.createElement('canvas');off.width=800;off.height=300;const ox=off.getContext('2d',{willReadFrequently:true});
+function puntos(w){ox.clearRect(0,0,800,300);let f=170;ox.font='bold '+f+'px Georgia';while(ox.measureText(w).width>720&&f>30){f-=6;ox.font='bold '+f+'px Georgia'}
+ ox.textAlign='center';ox.textBaseline='middle';ox.fillStyle='#fff';ox.fillText(w,400,150);const d=ox.getImageData(0,0,800,300).data,p=[];
+ for(let y=0;y<300;y+=7)for(let i=0;i<800;i+=7)if(d[(y*800+i)*4+3]>128)p.push([i,y+170]);return p}
+let actual,t0=performance.now();
+const num=(v,max)=>Number.isInteger(v=+v)&&v>=0&&v<=max?v:0;
+function mostrar(tit,o){const texto=String(o.g).slice(0,140),ded=String(o.m||'').slice(0,90);
+ const sc=escenas(texto,String(o.p||'').slice(0,24));sc.forEach((c,i)=>{if(c.pal)c.pts=puntos(c.pal)});
+ let est=num(o.s,6);actual={tit,texto,ded,sc,est,f:num(o.f,4),k:num(o.k,4)};t0=performance.now()}
+const nieve=Array.from({length:90},()=>[Math.random()*W,Math.random()*H,1+Math.random()*3,20+Math.random()*50]);
+function emo(ch,px,py,s,a=1){x.globalAlpha=Math.max(0,Math.min(1,a));x.font=s+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(ch,px,py);x.globalAlpha=1}
+function lineas(t,px,py,max,alto){let l='',out=[];for(let w of t.split(/\s+/)){while(x.measureText(w).width>max){let i=w.length-1;while(i>1&&x.measureText(w.slice(0,i)).width>max)i--;if(l)out.push(l);l='';out.push(w.slice(0,i));w=w.slice(i)}
+ const p=l?l+' '+w:w;if(x.measureText(p).width>max&&l){out.push(l);l=w}else l=p}out.push(l);out.slice(0,3).forEach((s,i)=>x.fillText(s,px,py+i*alto))}
+const FONDOS=[['#08142a','#1c3a63'],['#1479c9','#8fe3e8'],['#140a2e','#4a2560'],['#02030a','#171045'],['#3a1656','#f08a4b']];
+const CAJAS=[['#a4202c','#f2c14e'],['#1f6b45','#f2c14e'],['#1d4f9a','#e8eef8'],['#6a2c91','#f2c14e'],['#c69214','#a4202c']];
+function fondo(f,now){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,FONDOS[f][0]);g.addColorStop(1,FONDOS[f][1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(f===1){x.fillStyle='#e9cf8f';x.fillRect(0,760,W,240);emo('🌴',100,680,220);emo('🌴',710,690,190);emo('☀️',680,110,110)}
+ else if(f===2){for(let i=0;i<10;i++){const h=150+(i*97)%230;x.fillStyle='#0d0820';x.fillRect(i*80,850-h,74,h);x.fillStyle='#ffd966';for(let y=870-h;y<830;y+=36)for(let c=0;c<2;c++)if((i+y+c+Math.floor(now/900))%4)x.fillRect(i*80+14+c*30,y,14,16)}}
+ else{if(f===3){emo('🪐',120,140,110);emo('🌍',690,230,90)}else{emo('🎄',100,760,190);emo('🎄',700,760,190)}
+  x.fillStyle=f===4?'#ffe2b0':'#fff';for(const n of nieve){const q=f===3?.4+.6*Math.abs(Math.sin(now/500+n[0])):1;x.globalAlpha=q;x.beginPath();x.arc(f===0?n[0]+Math.sin(now/900+n[1])*12:n[0],f===3?n[1]:(n[1]+now/1000*n[3])%H,n[2],0,7);x.fill()}x.globalAlpha=1}}
+function draw(now){const t=(now-t0)/1000,A=actual;x.clearRect(0,0,W,H);fondo(A.f,now);
+ const abre=Math.min(1,Math.max(0,(t-1)/.8)),tiembla=t<1?Math.sin(t*45)*9*t:0,col=CAJAS[A.k];
+ x.save();x.translate(400+tiembla,680);x.fillStyle=col[0];x.fillRect(-130,0,260,170);x.fillStyle=col[1];x.fillRect(-22,0,44,170);
+ x.translate(abre*190,-abre*40);x.rotate(abre*.7);x.fillStyle=col[0];x.fillRect(-150,-50,300,55);x.fillStyle=col[1];x.fillRect(-24,-50,48,55);emo('🎀',0,-72,80);x.restore();
+ if(abre>0){const DUR=4,k=t-1,n=Math.floor(k/DUR)%A.sc.length,c=A.sc[n],u=k%DUR,entra=1-Math.pow(1-Math.min(1,u/1),3),sale=Math.min(1,(DUR-u)*2),a=A.sc.length>1?entra*sale:entra,e=c.e;
+  const est=A.est||[3,1,2,6,4,5][n%6],cy=640-entra*330;
+  const gl=x.createRadialGradient(400,cy,10,400,cy,270);gl.addColorStop(0,'rgba(255,215,120,.45)');gl.addColorStop(1,'rgba(255,215,120,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+  if(c.pts){for(let i=0;i<c.pts.length;i++){const p=c.pts[i],m=1-entra,px=p[0]+Math.sin(i*7)*400*m+Math.sin(u*3+i)*2,py=p[1]+(680-p[1])*m+Math.cos(i*5)*200*m;
+    x.globalAlpha=sale;x.fillStyle='rgba(8,16,40,.75)';x.beginPath();x.arc(px,py,7,0,7);x.fill();x.fillStyle=['#ffe29a','#fff','#ff9aa8','#9ae6ff'][i%4];x.beginPath();x.arc(px,py,3+Math.sin(u*6+i),0,7);x.fill()}x.globalAlpha=1}
+  else emo(e[0],400,cy,190*(1+.07*Math.sin(u*5))*(.3+.7*entra),a);
+  for(let i=0;i<18;i++){const ch=e[(i+1)%e.length];let px,py,al=a,sz=42+(i%3)*16;
+   if(est===1){const r=Math.floor(i/6),p=((u+r*.55)%1.6)/1.6,ang=i%6*1.047+r;px=[190,610,400][r]+Math.cos(ang)*p*190;py=[220,200,130][r]+Math.sin(ang)*p*190+p*p*90;al=a*(1-p)}
+   else if(est===2){px=50+(i*137)%700;py=(u*(170+i*13)+i*97)%720}
+   else if(est===3){const g=i/18*6.283+u*.8,r=(200+(i%3)*50)*entra;px=400+Math.cos(g)*r;py=cy+Math.sin(g)*r*.7}
+   else if(est===4){const fila=i%3;px=((u*(190+fila*40)+i*155)%1040)-120;if(fila===1)px=800-px;py=[120,480,580][fila]-Math.abs(Math.sin(u*5+i))*45}
+   else if(est===5){px=60+(i*151)%680+Math.sin(u*2+i)*30;py=800-((u*(130+i*9)+i*61)%760);if(i%3===0){emo('🎈',px,py-55,55,a)}}
+   else{const g=i*.9+u*2.4,r=30+((u*90+i*23)%360);px=400+Math.cos(g)*r;py=350+Math.sin(g)*r*.75;sz=24+r/8}
+   emo(ch,px,py,sz,al*.95)}}
+ x.textAlign='center';x.textBaseline='middle';
+ if(A.ded){x.fillStyle='rgba(5,12,28,.65)';x.fillRect(0,14,W,58);x.fillStyle='#ffe29a';x.font='italic 30px Georgia';x.fillText(A.ded,400,44,760)}
+ x.fillStyle='rgba(5,12,28,.85)';x.fillRect(0,850,W,150);x.fillStyle='#f2c14e';x.font='bold 34px Georgia';x.fillText(A.tit,400,882,760);
+ x.fillStyle='#fff';x.font='28px Georgia';lineas(A.texto,400,920,740,30);
+ requestAnimationFrame(draw)}
+const mio=()=>mostrar('Para Jesús Alberto Salvador',{g:'Un café bien caliente para tus noches de estudio'});
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
+const titulo=o=>o.r?'Jesús le regala a '+o.n:o.n+' te regala';
+const LINK=location.origin+location.pathname;
+function preparar(o,intro){const cuerpo=intro+'\n\n👇 Para abrirlo:\n1. Entra al árbol: '+LINK+'\n2. Toca «¿Te llegó un regalo?»\n3. Copia y pega este mensaje\n\n🎁 NAVIDAD['+enc(o)+']';
+ $('cod').value=cuerpo;const q=encodeURIComponent(cuerpo);$('wa').href='https://wa.me/?text='+q;
+ $('tg').href='https://t.me/share/url?url='+encodeURIComponent(LINK)+'&text='+q;
+ $('mail').href='mailto:?subject='+encodeURIComponent('🎁 Tienes un regalo de Navidad')+'&body='+q;
+ $('envio').classList.remove('hide')}
+$('crear').onclick=()=>{const n=$('nom').value.trim(),g=$('reg').value.trim();if(!n||!g){$('m1').textContent='Pon tu nombre y tu regalo.';return}
+ $('m1').textContent='';const o={n,g,m:$('ded').value.trim(),p:$('emj').value.trim(),s:+$('est').value,f:+$('fon').value,k:+$('caj').value};mostrar(titulo(o),o);preparar(o,'🎄✨ ¡Salvador, te llegó un regalo de Navidad! ✨🎄\n'+n+' dejó algo para ti bajo el árbol.');cv.scrollIntoView({behavior:'smooth'})};
+let recibido;
+$('ver').onclick=()=>{try{const o=dec($('pega').value.match(/NAVIDAD\[([A-Za-z0-9+\/=\s]+)\]/)[1].replace(/\s/g,''));if(typeof o.n!=='string'||typeof o.g!=='string')throw 0;
+ recibido=o;mostrar(titulo(o),o);$('m2').textContent='';$('resp').classList.toggle('hide',!!o.r);cv.scrollIntoView({behavior:'smooth'})}catch(e){$('m2').textContent='Ese código no se pudo abrir. Copia el mensaje completo.'}};
+$('responder').onclick=()=>{const g=$('vuelta').value.trim();if(!g){$('m2').textContent='Escribe tu regalo.';return}
+ const o={n:recibido.n,g,r:1,f:recibido.f,k:recibido.k};mostrar(titulo(o),o);preparar(o,'🎄✨ ¡'+recibido.n+', Salvador te devolvió el regalo! ✨🎄\nHay algo para ti bajo el árbol.');$('envio').scrollIntoView({behavior:'smooth'})};
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('cod').value);$('m1').textContent='Copiado.'}catch(e){$('cod').select();$('m1').textContent=document.execCommand('copy')?'Copiado.':'Mantén presionado el texto y cópialo.'}};
+mio();requestAnimationFrame(draw);
+</script></body></html>
