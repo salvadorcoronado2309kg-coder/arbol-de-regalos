@@ -145,7 +145,11 @@ $('responder').onclick=()=>{const g=$('vuelta').value.trim();if(!g){$('m2').text
  const o={n:recibido.n,g,r:1,f:recibido.f,k:recibido.k};mostrar(titulo(o),o);preparar(o,'🎄✨ ¡'+recibido.n+', Salvador te devolvió el regalo! ✨🎄\nHay algo para ti bajo el árbol.');$('envio').scrollIntoView({behavior:'smooth'})};
 async function copiar(){try{await navigator.clipboard.writeText($('cod').value);return true}catch(e){$('cod').select();return document.execCommand('copy')}}
 $('copiar').onclick=async()=>{$('m1').textContent=await copiar()?'Copiado.':'Mantén presionado el texto y cópialo.'};
-$('ig').onclick=async()=>{const w=window.open('','_blank');const ok=await copiar();if(!ok){if(w)w.close();$('m1').textContent='Mantén presionado el texto, cópialo y pégalo en Instagram.';return}
- $('m1').textContent='Mensaje copiado. Pégalo en el chat de Instagram.';const u='https://www.instagram.com/direct/inbox/';if(w){w.opener=null;w.location=u}else location.href=u};
+$('ig').onclick=async()=>{const ua=navigator.userAgent,android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ const w=android||ios?null:window.open('','_blank');const ok=await copiar();if(!ok){if(w)w.close();$('m1').textContent='Mantén presionado el texto, cópialo y pégalo en Instagram.';return}
+ $('m1').textContent='Mensaje copiado. Pégalo en el chat de Instagram.';const web='https://www.instagram.com/direct/inbox/';
+ if(android)location.href='intent://instagram.com/direct/inbox/#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url='+encodeURIComponent(web)+';end';
+ else if(ios)location.href='instagram://direct-inbox';
+ else if(w){w.opener=null;w.location=web}else location.href=web};
 mio();requestAnimationFrame(draw);
 </script></body></html>
